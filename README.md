@@ -21,7 +21,7 @@ A React.js + Next.js + Appwrite project for file management with authentication,
 
 ## <a name="introduction">🤖 Introduction</a>
 
-A storage management and file sharing platform that lets users effortlessly upload, organize, and share files. Built with the latest Next.js 15 and the Appwrite Node SDK, utilizing advanced features for seamless file management.
+A storage management and file sharing platform that lets users effortlessly upload, organize, and share files. Built with Next.js 15 and the Appwrite Node SDK, utilizing advanced features for seamless file management.
 
 ## <a name="tech-stack">⚙️ Tech Stack</a>
 
@@ -36,7 +36,7 @@ A storage management and file sharing platform that lets users effortlessly uplo
 
 👉 **User Authentication with Appwrite**: Implement signup, login, and logout functionality using Appwrite's authentication system.
 
-👉 **FIle Uploads**: Effortlessly upload a variety of file types, including documents, images, videos, and audio, ensuring all your important data.
+👉 **File Uploads**: Effortlessly upload a variety of file types, including documents, images, videos, and audio, ensuring all your important data.
 
 👉 **View and Manage Files**: Users can browse through their uploaded files stored in Appwrite storage, view on a new tab, rename file or delete.
 
@@ -52,8 +52,7 @@ A storage management and file sharing platform that lets users effortlessly uplo
 
 👉 **Modern Responsive Design**: A fresh and minimalist UI that emphasizes usability, ensuring a clean aesthetic across all devices.
 
-and many more, including the latest **React 19**, **Next.js 15** and **Appwrite** features alongside code architecture and
-reusability
+The project uses React, Next.js and Appwrite with reusable UI components.
 
 ## <a name="quick-start">🤸 Quick Start</a>
 
@@ -107,3 +106,14 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser to view the project.
 
+
+## Security and verification
+
+- Keep `NEXT_APPWRITE_KEY` server-side; never prefix it with `NEXT_PUBLIC_` or commit `.env.local`.
+- Configure Appwrite permissions to restrict access to each user's files and explicitly shared files.
+- Before deploying, run `npm run lint` and `npm run build`, then manually verify sign-in, upload, download, sharing and deletion using separate test accounts.
+- Review dependency advisories with `npm audit` before release.
+
+## Live demo
+
+[StoreIT](https://store-it-blond-ten.vercel.app/)
