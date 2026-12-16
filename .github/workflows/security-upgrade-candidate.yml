@@ -1,12 +1,12 @@
-name: Next.js security upgrade candidate
+name: Build and security checks
 on:
   pull_request:
-    paths:
-      - '.github/workflows/security-upgrade-candidate.yml'
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
-  candidate:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -16,18 +16,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
-      - name: Resolve stable Next.js 15 and React 19
-        run: |
-          npm install --package-lock-only --ignore-scripts --save-exact next@15 react@19 react-dom@19
-          npm install --package-lock-only --ignore-scripts --save-dev --save-exact eslint-config-next@15 @types/react@19 @types/react-dom@19
-          npm audit fix --package-lock-only --ignore-scripts || true
-      - uses: actions/upload-artifact@v4
-        with:
-          name: storeit-security-candidate
-          path: |
-            package.json
-            package-lock.json
-          if-no-files-found: error
       - run: npm ci
       - run: npm run lint
       - run: npx tsc --noEmit

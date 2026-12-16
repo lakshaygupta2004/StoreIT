@@ -7,6 +7,8 @@ import { ID, Models, Query } from "node-appwrite";
 import { constructFileUrl, getFileType, parseStringify } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/actions/user.actions";
+import { requireFileOwner, requireUploadIdentity } from "@/lib/file-authorization";
+import { MAX_FILE_SIZE } from "@/constants";
 
 const handleError = (error: unknown, message: string) => {
   console.log(error, message);
@@ -19,6 +21,9 @@ export const uploadFile = async ({
   accountId,
   path,
 }: UploadFileProps) => {
+  const currentUser = await getCurrentUser();
+  requireUploadIdentity(currentUser, ownerId, accountId);
+  if (file.size > MAX_FILE_SIZE) throw new Error("File exceeds maximum size");
   const { storage, databases } = await createAdminClient();
 
   try {
@@ -112,23 +117,34 @@ export const getFiles = async ({
       queries,
     );
 
-    console.log({ files });
     return parseStringify(files);
   } catch (error) {
     handleError(error, "Failed to get files");
   }
 };
 
+// Admin SDK bypasses document permissions: authorize every write against the session.
+const getOwnedFile = async (fileId: string) => {
+  const currentUser = await getCurrentUser();
+  if (!currentUser) throw new Error("File access denied");
+  const { databases } = await createAdminClient();
+  const file = await databases.getDocument(
+    appwriteConfig.databaseId, appwriteConfig.filesCollectionId, fileId,
+  );
+  requireFileOwner(currentUser.$id, file.owner);
+  return file;
+};
+
 export const renameFile = async ({
   fileId,
   name,
-  extension,
   path,
 }: RenameFileProps) => {
   const { databases } = await createAdminClient();
 
   try {
-    const newName = `${name}.${extension}`;
+    const file = await getOwnedFile(fileId);
+    const newName = file.extension ? `${name}.${file.extension}` : name;
     const updatedFile = await databases.updateDocument(
       appwriteConfig.databaseId,
       appwriteConfig.filesCollectionId,
@@ -153,6 +169,7 @@ export const updateFileUsers = async ({
   const { databases } = await createAdminClient();
 
   try {
+    await getOwnedFile(fileId);
     const updatedFile = await databases.updateDocument(
       appwriteConfig.databaseId,
       appwriteConfig.filesCollectionId,
@@ -165,21 +182,21 @@ export const updateFileUsers = async ({
     revalidatePath(path);
     return parseStringify(updatedFile);
   } catch (error) {
-    handleError(error, "Failed to rename file");
+    handleError(error, "Failed to update file sharing");
   }
 };
 
 export const deleteFile = async ({
   fileId,
-  storageFileId,
   path,
 }: DeleteFileProps) => {
   const { databases, storage } = await createAdminClient();
 
   try {
-    // First, delete the file from storage
-    if (storageFileId) {
-      await storage.deleteFile(appwriteConfig.bucketId, storageFileId);
+    const file = await getOwnedFile(fileId);
+    // Use the authorized document, not an arbitrary client-supplied storage ID.
+    if (file.storageFileId) {
+      await storage.deleteFile(appwriteConfig.bucketId, file.storageFileId);
     }
     // Then, delete the document from the database
     await databases.deleteDocument(
@@ -191,7 +208,7 @@ export const deleteFile = async ({
     revalidatePath(path);
     return parseStringify({ status: "success" });
   } catch (error) {
-    handleError(error, "Failed to rename file");
+    handleError(error, "Failed to delete file");
   }
 };
 

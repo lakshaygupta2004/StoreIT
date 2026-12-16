@@ -184,7 +184,9 @@ export const constructDownloadUrl = (bucketFileId: string) => {
 };
 
 // DASHBOARD UTILS
-export const getUsageSummary = (totalSpace: any) => {
+type UsageEntry = { size: number; latestDate: string };
+
+export const getUsageSummary = (totalSpace: Record<FileType, UsageEntry>) => {
   return [
     {
       title: "Documents",
