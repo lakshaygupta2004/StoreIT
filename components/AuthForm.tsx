@@ -19,18 +19,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { createAccount, signInUser } from "@/lib/actions/user.actions";
 import OtpModal from "@/components/OTPModal";
-
-type FormType = "sign-in" | "sign-up";
-
-const authFormSchema = (formType: FormType) => {
-  return z.object({
-    email: z.string().email(),
-    fullName:
-      formType === "sign-up"
-        ? z.string().min(2).max(50)
-        : z.string().optional(),
-  });
-};
+import { authFormSchema, type FormType } from "@/lib/auth-schema";
 
 const AuthForm = ({ type }: { type: FormType }) => {
   const [isLoading, setIsLoading] = useState(false);

@@ -14,13 +14,13 @@ export const convertFileSize = (sizeInBytes: number, digits?: number) => {
     return sizeInBytes + " Bytes"; // Less than 1 KB, show in Bytes
   } else if (sizeInBytes < 1024 * 1024) {
     const sizeInKB = sizeInBytes / 1024;
-    return sizeInKB.toFixed(digits || 1) + " KB"; // Less than 1 MB, show in KB
+    return sizeInKB.toFixed(digits ?? 1) + " KB"; // Less than 1 MB, show in KB
   } else if (sizeInBytes < 1024 * 1024 * 1024) {
     const sizeInMB = sizeInBytes / (1024 * 1024);
-    return sizeInMB.toFixed(digits || 1) + " MB"; // Less than 1 GB, show in MB
+    return sizeInMB.toFixed(digits ?? 1) + " MB"; // Less than 1 GB, show in MB
   } else {
     const sizeInGB = sizeInBytes / (1024 * 1024 * 1024);
-    return sizeInGB.toFixed(digits || 1) + " GB"; // 1 GB or more, show in GB
+    return sizeInGB.toFixed(digits ?? 1) + " GB"; // 1 GB or more, show in GB
   }
 };
 
@@ -31,7 +31,8 @@ export const calculatePercentage = (sizeInBytes: number) => {
 };
 
 export const getFileType = (fileName: string) => {
-  const extension = fileName.split(".").pop()?.toLowerCase();
+  const dot = fileName.lastIndexOf(".");
+  const extension = dot > 0 ? fileName.slice(dot + 1).toLowerCase() : "";
 
   if (!extension) return { type: "other", extension: "" };
 
@@ -60,7 +61,6 @@ export const getFileType = (fileName: string) => {
     "sketch",
     "afdesign",
     "afphoto",
-    "afphoto",
   ];
   const imageExtensions = ["jpg", "jpeg", "png", "gif", "bmp", "svg", "webp"];
   const videoExtensions = ["mp4", "avi", "mov", "mkv", "webm"];
@@ -79,6 +79,7 @@ export const formatDateTime = (isoString: string | null | undefined) => {
   if (!isoString) return "—";
 
   const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return "—";
 
   // Get hours and adjust for 12-hour format
   let hours = date.getHours();
@@ -183,7 +184,9 @@ export const constructDownloadUrl = (bucketFileId: string) => {
 };
 
 // DASHBOARD UTILS
-export const getUsageSummary = (totalSpace: any) => {
+type UsageEntry = { size: number; latestDate: string };
+
+export const getUsageSummary = (totalSpace: Record<FileType, UsageEntry>) => {
   return [
     {
       title: "Documents",
